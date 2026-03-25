@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Video Dubbing Online — พากย์วิดีโอด้วย AI</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- ═══════════════════════════════════════════════════════════════════
+         HEADER / NAVBAR
+         ═══════════════════════════════════════════════════════════════════ -->
+    <header class="header">
+        <div class="header__inner container">
+            <a href="/" class="header__logo">
+                <span class="header__logo-icon">🎬</span>
+                <span class="header__logo-text">AI Video Dubbing</span>
+            </a>
+            <nav class="header__nav">
+                <a href="#features" class="header__link">ฟีเจอร์</a>
+                <a href="#how-it-works" class="header__link">วิธีใช้</a>
+                <a href="/docs" class="header__link" target="_blank">API Docs</a>
+                <button id="btn-health" class="btn btn--outline btn--sm" title="ตรวจสอบสถานะเซิร์ฟเวอร์">
+                    <span class="health-dot" id="health-dot"></span>
+                    สถานะ
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         HERO SECTION
+         ═══════════════════════════════════════════════════════════════════ -->
+    <section class="hero" id="hero">
+        <div class="hero__inner container">
+            <h1 class="hero__title">
+                <span class="hero__title-emoji">🗣️</span>
+                แปลงวิดีโอภาษาต่างประเทศ<br>
+                เป็น<span class="text-gradient">เสียงพากย์ไทย</span>ด้วย AI
+            </h1>
+            <p class="hero__subtitle">
+                อัปโหลดวิดีโอหรือวาง URL จาก YouTube — ระบบจะถอดเสียง แปลภาษา
+                และสร้างเสียงพากย์ภาษาไทยให้อัตโนมัติ
+            </p>
+            <div class="hero__badges">
+                <span class="badge badge--blue">🎙️ Whisper STT</span>
+                <span class="badge badge--green">🌐 Google Translate</span>
+                <span class="badge badge--purple">🗣️ Edge TTS</span>
+                <span class="badge badge--orange">🎞️ FFmpeg</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         MAIN APP SECTION
+         ═══════════════════════════════════════════════════════════════════ -->
+    <main class="app-section" id="app">
+        <div class="container">
+
+            <!-- ─── INPUT PANEL ──────────────────────────────────────── -->
+            <div class="card card--input" id="input-panel">
+                <div class="card__header">
+                    <h2 class="card__title">
+                        <span class="step-number">1</span>
+                        เลือกวิดีโอ
+                    </h2>
+                    <p class="card__desc">อัปโหลดไฟล์วิดีโอ หรือวาง URL จาก YouTube / เว็บอื่น ๆ</p>
+                </div>
+
+                <div class="card__body">
+                    <!-- Tab Switcher -->
+                    <div class="tab-switcher" role="tablist">
+                        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="upload" id="tab-upload">
+                            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                            อัปโหลดไฟล์
+                        </button>
+                        <button class="tab-btn" role="tab" aria-selected="false" data-tab="url" id="tab-url">
+                            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                            </svg>
+                            วาง URL
+                        </button>
+                    </div>
+
+                    <!-- Upload Tab -->
+                    <div class="tab-content active" id="content-upload">
+                        <div class="upload-zone" id="upload-zone">
+                            <input type="file" id="file-input" accept="video/*,.mp4,.avi,.mkv,.mov,.webm,.flv,.wmv,.m4v" hidden>
+                            <div class="upload-zone__icon">
+                                <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <rect x="6" y="12" width="52" height="36" rx="4" stroke-dasharray="6 3"/>
+                                    <path d="M27 30l5-5 5 5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <line x1="32" y1="25" x2="32" y2="40" stroke-width="2.5" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <p class="upload-zone__text">
+                                <strong></strong>ลากไฟล์วิดีโอมาวางที่นี่</strong><br>
+                                หรือ <span class="upload-zone__browse">คลิกเพื่อเลือกไฟล์</span>
+                            </p>
+                            <p class="upload-zone__hint">
+                                รองรับ: MP4, AVI, MKV, MOV, WebM, FLV — สูงสุด 500 MB
+                            </p>
+                        </div>
+                        <!-- File preview after selection -->
+                        <div class="file-preview hidden" id="file-preview">
+                            <div class="file-preview__info">
+                                <div class="file-preview__icon">🎬</div>
+                                <div class="file-preview__details">
+                                    <p class="file-preview__name" id="file-name">-</p>
+                                    <p class="file-preview__size" id="file-size">-</p>
+                                </div>
+                                <button class="btn btn--ghost btn--sm" id="btn-clear-file" title="ลบไฟล์">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- URL Tab -->
+                    <div class="tab-content" id="content-url">
+                        <div class="url-input-group">
+                            <div class="url-input-wrapper">
+                                <svg class="url-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                                </svg>
+                                <input
+                                    type="url"
+                                    id="url-input"
+                                    class="url-input"
+                                    placeholder="วาง URL ของวิดีโอ เช่น https://www.youtube.com/watch?v=..."
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                >
+                                <button class="btn btn--ghost btn--sm url-clear-btn hidden" id="btn-clear-url" title="ล้าง URL">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <p class="url-input-hint">
+                                รองรับ YouTube, Facebook, Twitter/X, TikTok, Vimeo และเว็บอื่น ๆ อีกกว่า 1,000 เว็บไซต์
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── SETTINGS PANEL ───────────────────────────────────── -->
+            <div class="card card--settings" id="settings-panel">
+                <div class="card__header">
+                    <h2 class="card__title">
+                        <span class="step-number">2</span>
+                        ตั้งค่าการพากย์
+                    </h2>
+                    <p class="card__desc">เลือกภาษาต้นทาง ภาษาเป้าหมาย เสียงพากย์ และโมเดล</p>
+                </div>
+
+                <div class="card__body">
+                    <div class="settings-grid">
+                        <!-- Source Language -->
+                        <div class="form-group">
+                            <label class="form-label" for="source-lang">
+                                <svg class="form-label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="2" y1="12" x2="22" y2="12"/>
+                                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                </svg>
+                                ภาษาต้นทาง
+                            </label>
+                            <select id="source-lang" class="form-select">
+                                <option value="auto" selected>🔍 ตรวจจับอัตโนมัติ</option>
+                                <option value="en">🇬🇧 English</option>
+                                <option value="zh">🇨🇳 中文 (Chinese)</option>
+                                <option value="ja">🇯🇵 日本語 (Japanese)</option>
+                                <option value="ko">🇰🇷 한국어 (Korean)</option>
+                                <option value="es">🇪🇸 Español (Spanish)</option>
+                                <option value="fr">🇫🇷 Français (French)</option>
+                                <option value="de">🇩🇪 Deutsch (German)</option>
+                                <option value="pt">🇧🇷 Português (Portuguese)</option>
+                                <option value="ru">🇷🇺 Русский (Russian)</option>
+                                <option value="ar">🇸🇦 العربية (Arabic)</option>
+                                <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
+                                <option value="vi">🇻🇳 Tiếng Việt (Vietnamese)</option>
+                                <option value="id">🇮🇩 Bahasa Indonesia</option>
+                                <option value="ms">🇲🇾 Bahasa Melayu</option>
+                                <option value="th">🇹🇭 ไทย (Thai)</option>
+                            </select>
+                        </div>
+
+                        <!-- Target Language -->
+                        <div class="form-group">
+                            <label class="form-label" for="target-lang">
+                                <svg class="form-label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M5 8l6 6"/>
+                                    <path d="M4 14l6-6 2-3"/>
+                                    <path d="M2 5h12"/>
+                                    <path d="M7 2h1"/>
+                                    <path d="m22 22-5-10-5 10"/>
+                                    <path d="M14 18h6"/>
+                                </svg>
+                                ภาษาเป้าหมาย
+                            </label>
+                            <select id="target-lang" class="form-select">
+                                <option value="th" selected>🇹🇭 ไทย (Thai)</option>
+                                <option value="en">🇬🇧 English</option>
+                                <option value="zh">🇨🇳 中文 (Chinese)</option>
+                                <option value="ja">🇯🇵 日本語 (Japanese)</option>
+                                <option value="ko">🇰🇷 한국어 (Korean)</option>
+                                <option value="es">🇪🇸 Español (Spanish)</option>
+                                <option value="fr">🇫🇷 Français (French)</option>
+                                <option value="de">🇩🇪 Deutsch (German)</option>
+                                <option value="pt">🇧🇷 Português (Portuguese)</option>
+                                <option value="ru">🇷🇺 Русский (Russian)</option>
+                                <option value="vi">🇻🇳 Tiếng Việt (Vietnamese)</option>
+                                <option value="id">🇮🇩 Bahasa Indonesia</option>
+                                <option value="ms">🇲🇾 Bahasa Melayu</option>
+                            </select>
+                        </div>
+
+                        <!-- TTS Voice -->
+                        <div class="form-group">
+                            <label class="form-label" for="tts-voice">
+                                <svg class="form-label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                    <line x1="12" y1="19" x2="12" y2="23"/>
+                                    <line x1="8" y1="23" x2="16" y2="23"/>
+                                </svg>
+                                เสียงพากย์
+                            </label>
+                            <select id="tts-voice" class="form-select">
+                                <optgroup label="🇹🇭 ไทย">
+                                    <option value="th-TH-PremwadeeNeural" selected>👩 เปรมวดี (หญิง)</option>
+                                    <option value="th-TH-NiwatNeural">👨 นิวัฒน์ (ชาย)</option>
+                                </optgroup>
+                                <optgroup label="🇬🇧 English">
+                                    <option value="en-US-JennyNeural">👩 Jenny (Female)</option>
+                                    <option value="en-US-GuyNeural">👨 Guy (Male)</option>
+                                </optgroup>
+                                <optgroup label="🇯🇵 日本語">
+                                    <option value="ja-JP-NanamiNeural">👩 Nanami (Female)</option>
+                                    <option value="ja-JP-KeitaNeural">👨 Keita (Male)</option>
+                                </optgroup>
+                                <optgroup label="🇨🇳 中文">
+                                    <option value="zh-CN-XiaoxiaoNeural">👩 Xiaoxiao (Female)</option>
+                                    <option value="zh-CN-YunxiNeural">👨 Yunxi (Male)</option>
+                                </optgroup>
+                                <optgroup label="🇰🇷 한국어">
+                                    <option value="ko-KR-SunHiNeural">👩 Sun-Hi (Female)</option>
+                                    <option value="ko-KR-InJoonNeural">👨 InJoon (Male)</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <!-- Whisper Model -->
+                        <div class="form-group">
+                            <label class="form-label" for="whisper-model">
+                                <svg class="form-label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 20V10"/>
+                                    <path d="M18 20V4"/>
+                                    <path d="M6 20v-4"/>
+                                </svg>
+                                โมเดล Whisper
+                            </label>
+                            <select id="whisper-model" class="form-select">
+                                <option value="tiny">tiny — เร็วมาก, แม่นน้อย (~1 GB RAM)</option>
+                                <option value="base" selected>base — สมดุล (~1 GB RAM) ✨</option>
+                                <option value="small">small — แม่นขึ้น (~2 GB RAM)</option>
+                                <option value="medium">medium — แม่นมาก (~5 GB RAM)</option>
+                                <option value="large-v2">large-v2 — แม่นสุด (~10 GB RAM)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Settings -->
+                    <details class="advanced-settings">
+                        <summary class="advanced-settings__toggle">
+                            <svg class="advanced-settings__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                            ตั้งค่าขั้นสูง
+                        </summary>
+                        <div class="advanced-settings__body">
+                            <div class="settings-grid">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <input type="checkbox" id="keep-original-audio" checked class="form-checkbox">
+                                        ผสมเสียงต้นฉบับ (เบา ๆ)
+                                    </label>
+                                    <p class="form-hint">เก็บเสียงพื้นหลังจากวิดีโอต้นฉบับไว้ โดยลดเสียงลง</p>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="original-volume">ระดับเสียงต้นฉบับ</label>
+                                    <div class="range-group">
+                                        <input type="range" id="original-volume" min="0" max="100" value="10" class="form-range">
+                                        <span class="range-value" id="original-volume-value">10%</span>
+                                    </div>
+                                    <p class="form-hint">0% = ปิดเสียงต้นฉบับ, 100% = เสียงต้นฉบับเต็ม</p>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+
+                    <!-- Submit Button -->
+                    <div class="submit-area">
+                        <button id="btn-start" class="btn btn--primary btn--lg" disabled>
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="5 3 19 12 5 21 5 3"/>
+                            </svg>
+                            เริ่มพากย์วิดีโอ
+                        </button>
+                        <p class="submit-hint" id="submit-hint">กรุณาเลือกวิดีโอก่อน</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── PROGRESS PANEL ───────────────────────────────────── -->
+            <div class="card card--progress hidden" id="progress-panel">
+                <div class="card__header">
+                    <h2 class="card__title">
+                        <span class="step-number">3</span>
+                        กำลังประมวลผล
+                    </h2>
+                    <p class="card__desc" id="progress-desc">รอสักครู่ ระบบกำลังพากย์วิดีโอของคุณ…</p>
+                </div>
+
+                <div class="card__body">
+                    <!-- Overall Progress -->
+                    <div class="progress-overall">
+                        <div class="progress-bar-wrapper">
+                            <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span class="progress-percent" id="progress-percent">0%</span>
+                            <span class="progress-step" id="progress-step">เริ่มต้น…</span>
+                        </div>
+                    </div>
+
+                    <!-- Step-by-step Progress -->
+                    <div class="pipeline-steps">
+                        <div class="pipeline-step" id="step-download" data-step="downloading">
+                            <div class="pipeline-step__icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="7 10 12 15 17 10"/>
+                                    <line x1="12" y1="15" x2="12" y2="3"/>
+                                </svg>
+                            </div>
+                            <div class="pipeline-step__info">
+                                <p class="pipeline-step__label">ดาวน์โหลด / อัปโหลดวิดีโอ</p>
+                                <p class="pipeline-step__status">รอดำเนินการ</p>
+                            </div>
+                            <div class="pipeline-step__indicator"></div>
+                        </div>
+
+                        <div class="pipeline-step" id="step-extract" data-step="extracting_audio">
+                            <div class="pipeline-step__icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M9 18V5l12-2v13"/>
+                                    <circle cx="6" cy="18" r="3"/>
+                                    <circle cx="18" cy="16" r="3"/>
+                                </svg>
+                            </div>
+                            <div class="pipeline-step__info">
+                                <p class="pipeline-step__label">แยกเสียงจากวิดีโอ</p>
+                                <p class="pipeline-step__status">รอดำเนินการ</p>
+                            </div>
+                            <div class="pipeline-step__indicator"></div>
+                        </div>
+
+                        <div class="pipeline-step" id="step-transcribe" data-step="transcribing">
+                            <div class="pipeline-step__icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="16" y1="13" x2="8" y2="13"/>
+                                    <line x1="16" y1="17" x2="8" y2="17"/>
+                                    <polyline points="10 9 9 9 8 9"/>
+                                </svg>
+                            </div>
+                            <div class="pipeline-step__info">
+                                <p class="pipeline-step__label">ถอดเสียงเป็นข้อความ (Whisper)</p>
+                                <p class="pipeline-step__status">รอดำเนินการ</p>
+                            </div>
+                            <div class="pipeline-step__indicator"></div>
+                        </div>
+
+                        <div class="pipeline-step" id="step-translate" data-step="translating">
+                            <div class="pipeline-step__icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M5 8l6 6"/>
+                                    <path d="M4 14l6-6 2-3"/>
+                                    <path d="M2 5h12"/>
+                                    <path d="M7 2h1"/>
+                                    <path d="m22 22-5-10-5 10"/>
+                                    <path d="M14 18h6"/>
+                                </svg>
+                            </div>
+                            <div class="pipeline-step__info">
+                                <p class="pipeline-step__label">แปลภาษา</p>
+                                <p class="pipeline-step__status">รอดำเนินการ</p>
+                            </div>
+                            <div class="pipeline-step__indicator"></div>
+                        </div>
+
+                        <div class="pipeline-step" id="step-synthesize" data-step="synthesizing">
+                            <div class="pipeline-step__icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                    <line x1="12" y1="19" x2="12" y2="23"/>
+                                    <line x1="8" y1="23" x2="16" y2="23"/>
+                                </svg>
+                            </div>
+                            <div class="pipeline-step__info">
+                                <p class="pipeline-step__label">สร้างเสียงพากย์ (TTS)</p>
+                                <p class="pipeline-step__status">รอดำเนินการ</p>
+                            </div>
+                            <div class="pipeline-step__indicator"></div>
+                        </div>
+
+                        <div class="pipeline-step" id="step-align" data-step="aligning">
+                            <div class="pipeline-step__icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                            </div>
+                            <div class="pipeline-step__info">
+                                <p class="pipeline-step__label">ปรับความยาวเสียง</p>
+                                <p class="pipeline-step__status">รอดำเนินการ</p>
+                            </div>
+                            <div class="pipeline-step__indicator"></div>
+                        </div>
+
+                        <div class="pipeline-step" id="step-merge" data-step="merging">
+                            <div class="pipeline-step__icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/>
+                                    <line x1="7" y1="2" x2="7" y2="22"/>
+                                    <line x1="17" y1="2" x2="17" y2="22"/>
+                                    <line x1="2" y1="12" x2="22" y2="12"/>
+                                </svg>
+                            </div>
+                            <div class="pipeline-step__info">
+                                <p class="pipeline-step__label">รวมเสียง + วิดีโอ</p>
+                                <p class="pipeline-step__status">รอดำเนินการ</p>
+                            </div>
+                            <div class="pipeline-step__indicator"></div>
+                        </div>
+                    </div>
+
+                    <!-- Log Messages -->
+                    <div class="progress-log-wrapper">
+                        <button class="btn btn--ghost btn--sm" id="btn-toggle-log">แสดง Log</button>
+                        <div class="progress-log hidden" id="progress-log"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── SEGMENTS EDITOR PANEL ────────────────────────────── -->
+            <div class="card card--segments hidden" id="segments-panel">
+                <div class="card__header">
+                    <h2 class="card__title">
+                        <span class="step-number">✏️</span>
+                        ตรวจสอบ & แก้ไขคำแปล
+                    </h2>
+                    <p class="card__desc">ตรวจสอบคำแปลแต่ละเซกเมนต์ แก้ไขได้ก่อนสร้างเสียงพากย์ใหม่</p>
+                </div>
+                <div class="card__body">
+                    <div class="segments-toolbar">
+                        <span class="segments-count" id="segments-count">0 เซกเมนต์</span>
+                        <button id="btn-resume" class="btn btn--primary btn--sm" disabled>
+                            <svg class="btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21.5 2v6h-6"/>
+                                <path d="M2.5 12a10 10 0 0 1 16.9-7.3L21.5 8"/>
+                            </svg>
+                            สร้างเสียงพากย์ใหม่
+                        </button>
+                    </div>
+                    <div class="segments-list" id="segments-list">
+                        <!-- Segments will be injected here by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── RESULT PANEL ─────────────────────────────────────── -->
+            <div class="card card--result hidden" id="result-panel">
+                <div class="card__header">
+                    <h2 class="card__title">
+                        <span class="step-number">🎉</span>
+                        ผลลัพธ์ — วิดีโอพากย์เสร็จแล้ว!
+                    </h2>
+                    <p class="card__desc" id="result-desc">วิดีโอพากย์ของคุณพร้อมแล้ว ดูตัวอย่างหรือดาวน์โหลดได้เลย</p>
+                </div>
+                <div class="card__body">
+                    <!-- Video Player -->
+                    <div class="result-player">
+                        <video id="result-video" controls class="result-video">
+                            <source id="result-video-source" src="" type="video/mp4">
+                            เบราว์เซอร์ของคุณไม่รองรับวิดีโอ
+                        </video>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="result-actions">
+                        <a id="btn-download" class="btn btn--primary btn--lg" href="#" download>
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            ดาวน์โหลดวิดีโอพากย์
+                        </a>
+                        <button id="btn-download-srt" class="btn btn--outline btn--lg">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="16" y1="13" x2="8" y2="13"/>
+                                <line x1="16" y1="17" x2="8" y2="17"/>
+                            </svg>
+                            ดาวน์โหลดซับไตเติล (.srt)
+                        </button>
+                        <button id="btn-new-job" class="btn btn--ghost btn--lg">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"/>
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                            </svg>
+                            พากย์วิดีโอใหม่
+                        </button>
+                    </div>
+
+                    <!-- Job Stats -->
+                    <div class="result-stats" id="result-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">ใช้เวลาทั้งหมด</span>
+                            <span class="stat-value" id="stat-elapsed">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">จำนวนเซกเมนต์</span>
+                            <span class="stat-value" id="stat-segments">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">ภาษาต้นฉบับ</span>
+                            <span class="stat-value" id="stat-source-lang">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">ภาษาพากย์</span>
+                            <span class="stat-value" id="stat-target-lang">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── ERROR PANEL ──────────────────────────────────────── -->
+            <div class="card card--error hidden" id="error-panel">
+                <div class="card__header">
+                    <h2 class="card__title">
+                        <span class="step-number">⚠️</span>
+                        เกิดข้อผิดพลาด
+                    </h2>
+                </div>
+                <div class="card__body">
+                    <div class="error-message" id="error-message">
+                        <p class="error-text" id="error-text">เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ</p>
+                    </div>
+                    <div class="error-actions">
+                        <button id="btn-retry" class="btn btn--primary">ลองใหม่อีกครั้ง</button>
+                        <button id="btn-back-to-input" class="btn btn--outline">กลับหน้าเลือกวิดีโอ</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         FEATURES SECTION
+         ═══════════════════════════════════════════════════════════════════ -->
+    <section class="features-section" id="features">
+        <div class="container">
+            <h2 class="section-title">ฟีเจอร์หลัก</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-card__icon">🎙️</div>
+                    <h3 class="feature-card__title">ถอดเสียงอัตโนมัติ</h3>
+                    <p class="feature-card__desc">ใช้ OpenAI Whisper ถอดเสียงพูดจากวิดีโอ พร้อม timestamps แม่นยำ รองรับกว่า 90 ภาษา</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card__icon">🌐</div>
+                    <h3 class="feature-card__title">แปลภาษาอัจฉริยะ</h3>
+                    <p class="feature-card__desc">แปลภาษาอัตโนมัติแต่ละเซกเมนต์ ด้วย Google Translate พร้อมให้แก้ไขก่อนสร้างเสียง</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card__icon">🗣️</div>
+                    <h3 class="feature-card__title">เสียงพากย์คุณภาพสูง</h3>
+                    <p class="feature-card__desc">สร้างเสียงพากย์ด้วย Microsoft Edge TTS เสียงเป็นธรรมชาติ รองรับเสียงชาย-หญิง หลายภาษา</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card__icon">⏱️</div>
+                    <h3 class="feature-card__title">ซิงค์เวลาอัตโนมัติ</h3>
+                    <p class="feature-card__desc">ปรับความเร็วเสียงพากย์ให้ตรงกับเวลาของต้นฉบับ ด้วย FFmpeg atempo filter</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card__icon">📺</div>
+                    <h3 class="feature-card__title">รองรับหลายแหล่ง</h3>
+                    <p class="feature-card__desc">อัปโหลดไฟล์วิดีโอ หรือวาง URL จาก YouTube, Facebook, TikTok และอีกกว่า 1,000 เว็บไซต์</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card__icon">✏️</div>
+                    <h3 class="feature-card__title">แก้ไขได้ก่อนพากย์</h3>
+                    <p class="feature-card__desc">ตรวจสอบและแก้ไขคำแปลแต่ละเซกเมนต์ก่อนสร้างเสียงพากย์ เพื่อความถูกต้องสูงสุด</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         HOW IT WORKS SECTION
+         ═══════════════════════════════════════════════════════════════════ -->
+    <section class="how-section" id="how-it-works">
+        <div class="container">
+            <h2 class="section-title">วิธีการทำงาน</h2>
+            <div class="how-steps">
+                <div class="how-step">
+                    <div class="how-step__number">1</div>
+                    <div class="how-step__content">
+                        <h3>เลือกวิดีโอ</h3>
+                        <p>อัปโหลดไฟล์วิดีโอ หรือวาง URL จาก YouTube</p>
+                    </div>
+                </div>
+                <div class="how-step__arrow">→</div>
+                <div class="how-step">
+                    <div class="how-step__number">2</div>
+                    <div class="how-step__content">
+                        <h3>ตั้งค่า</h3>
+                        <p>เลือกภาษา เสียงพากย์ และโมเดล AI</p>
+                    </div>
+                </div>
+                <div class="how-step__arrow">→</div>
+                <div class="how-step">
+                    <div class="how-step__number">3</div>
+                    <div class="how-step__content">
+                        <h3>ประมวลผล</h3>
+                        <p>ระบบถอดเสียง แปลภาษา สร้างเสียงพากย์</p>
+                    </div>
+                </div>
+                <div class="how-step__arrow">→</div>
+                <div class="how-step">
+                    <div class="how-step__number">4</div>
+                    <div class="how-step__content">
+                        <h3>ดาวน์โหลด</h3>
+                        <p>ดูตัวอย่างและดาวน์โหลดวิดีโอพากย์</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         FOOTER
+         ═══════════════════════════════════════════════════════════════════ -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__inner">
+                <p class="footer__text">
+                    🎬 AI Video Dubbing Online — สร้างด้วย
+                    <a href="https://fastapi.tiangolo.com" target="_blank" rel="noopener">FastAPI</a>,
+                    <a href="https://github.com/SYSTRAN/faster-whisper" target="_blank" rel="noopener">faster-whisper</a>,
+                    <a href="https://github.com/rany2/edge-tts" target="_blank" rel="noopener">edge-tts</a>,
+                    <a href="https://ffmpeg.org" target="_blank" rel="noopener">FFmpeg</a>
+                </p>
+                <p class="footer__text footer__text--small">
+                    Open source &amp; free to use — MIT License
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         TOAST NOTIFICATION
+         ═══════════════════════════════════════════════════════════════════ -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         SCRIPTS
+         ═══════════════════════════════════════════════════════════════════ -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

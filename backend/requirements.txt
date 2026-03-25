@@ -1,0 +1,29 @@
+# Web Framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+websockets>=14.0
+
+# Video Download
+yt-dlp>=2024.12.6
+
+# Speech-to-Text (Whisper)
+faster-whisper>=1.1.0
+
+# Translation
+deep-translator>=1.11.4
+
+# Text-to-Speech
+edge-tts>=6.1.9
+
+# Audio Processing
+pydub>=0.25.1
+
+# Utilities
+python-dotenv>=1.0.1
+aiofiles>=24.1.0
+pydantic>=2.10.0
+pydantic-settings>=2.7.0
+
+# FFmpeg Python wrapper
+ffmpeg-python>=0.2.0
