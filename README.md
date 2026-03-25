@@ -251,4 +251,5 @@ uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
 
 ## 📄 License
 
-โปรเจกต์นี้ใช้ **MIT License** — ใช้ แก้ไข แจกจ่าย ได้อย่างอิสระ (รวมเชิงพาณิชย์) โดยคงข้อความ license และ attribution
+โปรเจกต์นี้ใช้ **MIT License** — ใช้ แก้ไข แจกจ่าย ได้อย่างอิสระ (รวมเชิงพาณิชย์) โดยคงข้อความ license และ attribution#   a i - v i d e o - d u b b i n g  
+ 
